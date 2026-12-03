@@ -1,0 +1,37 @@
+# config.toml にコピーして使います（cp config.example.toml config.toml）
+# 環境変数（MANUAL_QA_MODE など）があれば、そちらが優先されます。
+# API キーはここに書かず、環境変数 ANTHROPIC_API_KEY で渡してください。
+
+# mock（お試し・キー不要・AI を使わない） / api（Claude API） / cli（claude -p）
+mode = "mock"
+
+# api モードのモデル
+model = "claude-sonnet-5-5"
+
+# cli モードのモデル（空なら claude コマンドの既定）
+cli_model = ""
+
+# cli モードで呼ぶコマンド
+claude_bin = "claude"
+
+# 出力の形が崩れたときにやり直す回数
+max_retries = 2
+
+# 1回の呼び出しの待ち時間（秒）
+timeout = 120
+
+# api モード: 断られたときに別のモデルで再実行する（default / off）
+fallbacks = "default"
+
+# 読み込む資料のフォルダと、索引を保存するファイル（空ならデモ同梱の samples/docs と .index/index.json）
+docs_dir = ""
+index_path = ""
+
+# AI に渡す抜粋の数
+top_k = 4
+
+# 資料に答えがないときに案内する問い合わせ先
+contact = "総務部"
+
+# AI に送る前に、抜粋の中のメールアドレス・電話番号を伏せる（true / false）
+mask = true

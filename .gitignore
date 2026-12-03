@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+config.toml
+.env
+*.egg-info/
+# 作った索引（python -m manual_qa ingest で作り直せる）
+.index/
+*.index.json
+._*
+.DS_Store

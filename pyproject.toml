@@ -1,0 +1,21 @@
+[project]
+name = "manual-qa"
+version = "0.1.0"
+description = "社内のマニュアル・規程を読み込ませて、出典つきで答える AI チャット（ひまつくり工房の実績用デモ）"
+requires-python = ">=3.11"
+dependencies = ["anthropic>=0.80", "flask>=3.0", "pypdf>=4.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+manual-qa = "manual_qa.cli:main"
+
+[tool.setuptools]
+packages = ["manual_qa", "manual_qa.backends"]
+
+[tool.setuptools.package-data]
+manual_qa = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社内マニュアル AI チャット | ひまつくり工房</title>
+<style>
+  :root {
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#1c2530; --muted:#6a7482; --line:#e3e7ec;
+    --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e6f4f2; --side:#0f1d2b; --side-ink:#d8e0e8;
+    --warn:#b45309; --warn-soft:#fff6e6; --user:#0f766e;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+         display:grid; grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr); }
+  button { font:inherit; cursor:pointer; }
+
+  /* ---- ヘッダー ---- */
+  header { display:flex; align-items:center; gap:14px; padding:12px 22px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .logo { width:34px; height:34px; border-radius:9px; background:var(--accent); color:#fff; display:grid; place-items:center; font-weight:800; font-size:16px; flex:none; }
+  .titles { min-width:0; }
+  .titles h1 { font-size:16.5px; margin:0; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .titles p { margin:2px 0 0; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spacer { flex:1; }
+  .badge { font-size:12px; font-weight:600; padding:5px 11px; border-radius:999px; white-space:nowrap; border:1px solid transparent; }
+  .badge.mock { background:var(--warn-soft); color:var(--warn); border-color:#f6d9a8; }
+  .badge.api { background:#e8f0fe; color:#1d4ed8; border-color:#c7d7fb; }
+  .badge.cli { background:#f1ecfe; color:#6d28d9; border-color:#ddd0fb; }
+  .menu { display:none; white-space:nowrap; background:none; border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px; color:var(--ink); }
+
+  /* ---- 全体 ---- */
+  .layout { display:grid; grid-template-columns:300px minmax(0,1fr); min-height:0; }
+  .scrim { display:none; }
+
+  /* ---- サイドバー ---- */
+  aside { background:var(--side); color:var(--side-ink); padding:18px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:18px; }
+  aside h2 { font-size:11.5px; letter-spacing:.08em; color:#8fa3b8; margin:0 0 8px; font-weight:700; }
+  .docs { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .docs li { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:9px; background:rgba(255,255,255,.04); }
+  .kind { flex:none; font-size:10px; font-weight:800; padding:3px 0; width:34px; text-align:center; border-radius:5px; margin-top:1px; }
+  .kind.md { background:#1e3a5f; color:#9ccaff; } .kind.pdf { background:#5b1f1f; color:#ffb4b4; } .kind.txt { background:#2f3b2a; color:#c4e3b0; }
+  .doc-title { font-size:13.5px; color:#fff; line-height:1.35; }
+  .doc-meta { font-size:11px; color:#8fa3b8; margin-top:2px; word-break:break-all; }
+  .reindex { width:100%; margin-top:10px; background:transparent; color:#fff; border:1px solid #3a5068; border-radius:9px; padding:9px 12px; font-size:13.5px; font-weight:600; }
+  .reindex:hover { background:rgba(255,255,255,.06); }
+  .reindex:disabled { opacity:.6; cursor:wait; }
+  .built { font-size:11px; color:#8fa3b8; margin-top:6px; }
+  .examples { display:flex; flex-direction:column; gap:6px; }
+  .examples button { text-align:left; background:rgba(255,255,255,.06); color:var(--side-ink); border:0; border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; }
+  .examples button:hover { background:rgba(255,255,255,.12); color:#fff; }
+  .privacy { font-size:11.5px; line-height:1.65; color:#a9b8c7; background:rgba(255,255,255,.04); border-radius:9px; padding:10px 12px; }
+  .privacy label { display:flex; gap:8px; align-items:flex-start; color:#fff; font-size:12.5px; margin-bottom:6px; cursor:pointer; }
+  .credit { font-size:11px; color:#6c8299; margin-top:auto; }
+
+  /* ---- チャット ---- */
+  .chat { display:grid; grid-template-rows:minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr); min-height:0; min-width:0; }
+  .thread { overflow-y:auto; padding:24px clamp(16px, 4vw, 48px) 12px; display:flex; flex-direction:column; gap:16px; }
+  .msg { max-width:760px; width:100%; }
+  .msg.user { align-self:flex-end; display:flex; justify-content:flex-end; }
+  .msg.user .bubble { background:var(--user); color:#fff; border-radius:16px 16px 4px 16px; padding:10px 15px; font-size:14.5px; line-height:1.6; max-width:85%; }
+  .msg.bot { align-self:flex-start; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:4px 16px 16px 16px; padding:16px 18px; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+  .card.notfound { background:var(--warn-soft); border-color:#f3d7a6; }
+  .who { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .who b { color:var(--ink); }
+  .conf { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); }
+  .conf.c-中 { background:#eef2ff; color:#4338ca; } .conf.c-低 { background:#fdecec; color:#b42318; }
+  .answer { font-size:14.5px; line-height:1.85; white-space:pre-wrap; word-break:break-word; }
+  .notfound .answer { font-weight:600; color:#7a3e06; }
+  .cite { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:20px; padding:0 5px; margin:0 1px;
+          font-size:11.5px; font-weight:700; border-radius:6px; border:0; background:var(--accent-soft); color:var(--accent); vertical-align:1px; }
+  .cite:hover, .cite.on { background:var(--accent); color:#fff; }
+  .sources { margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; display:flex; flex-direction:column; gap:7px; }
+  .sources h3 { font-size:12px; color:var(--muted); margin:0 0 2px; font-weight:600; }
+  .src { border:1px solid var(--line); border-radius:10px; background:#fbfcfd; overflow:hidden; transition:border-color .15s, box-shadow .15s; }
+  .src.flash { border-color:var(--accent); box-shadow:0 0 0 3px rgba(15,118,110,.15); }
+  .src > button { width:100%; display:flex; align-items:center; gap:10px; background:none; border:0; padding:9px 12px; text-align:left; color:var(--ink); }
+  .src .num { flex:none; font-size:11.5px; font-weight:800; color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:2px 7px; }
+  .src .lbl { flex:1; min-width:0; font-size:13px; line-height:1.45; }
+  .src .lbl small { display:block; color:var(--muted); font-size:11px; }
+  .src .chev { flex:none; color:var(--muted); transition:transform .15s; }
+  .src.open .chev { transform:rotate(90deg); }
+  .excerpt { display:none; margin:0 12px 12px; padding:10px 12px; background:#fff; border-left:3px solid var(--accent); border-radius:4px;
+             font-size:13px; line-height:1.75; white-space:pre-wrap; color:#2c3847; }
+  .src.open .excerpt { display:block; }
+  .meta { margin-top:10px; font-size:11.5px; color:var(--muted); }
+  .welcome .answer { white-space:normal; }
+  .welcome ul { margin:6px 0 0; padding-left:20px; }
+  .typing { color:var(--muted); font-size:13.5px; }
+  .error { color:#b42318; font-size:14px; }
+
+  /* ---- 入力欄 ---- */
+  .composer { padding:12px clamp(16px, 4vw, 48px) 16px; background:linear-gradient(to top, var(--bg) 70%, rgba(244,246,248,0)); }
+  .composer form { max-width:760px; display:flex; gap:10px; align-items:flex-end; background:var(--panel); border:1px solid var(--line);
+                   border-radius:14px; padding:8px 8px 8px 14px; box-shadow:0 4px 14px rgba(16,24,40,.06); }
+  .composer textarea { flex:1; border:0; outline:none; resize:none; font:inherit; font-size:14.5px; line-height:1.6; padding:6px 0; max-height:140px; background:transparent; }
+  .send { flex:none; background:var(--accent); color:var(--accent-ink); border:0; border-radius:10px; padding:9px 16px; font-size:14px; font-weight:700; }
+  .send:disabled { opacity:.5; cursor:wait; }
+  .hint { max-width:760px; font-size:11px; color:var(--muted); margin-top:6px; padding-left:4px; }
+
+  /* ---- スマートフォン ---- */
+  @media (max-width: 860px) {
+    header { padding:10px 14px; gap:10px; }
+    .titles p { display:none; }
+    .titles h1 { font-size:15px; }
+    .badge { font-size:11px; padding:4px 9px; } .badge .long { display:none; }
+    .menu { display:block; }
+    .layout { grid-template-columns:minmax(0,1fr); }
+    aside { position:fixed; z-index:20; top:55px; left:0; bottom:0; width:min(86vw, 320px); transform:translateX(-105%); transition:transform .2s;
+            box-shadow:8px 0 30px rgba(0,0,0,.25); }
+    body.drawer aside { transform:none; }
+    .scrim { display:none; position:fixed; inset:55px 0 0 0; background:rgba(15,29,43,.35); z-index:10; }
+    body.drawer .scrim { display:block; }
+    .thread { padding:16px 12px 8px; }
+    .composer { padding:8px 10px 12px; }
+    .msg.user .bubble { max-width:92%; }
+    .card { padding:14px 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu" id="menu" aria-label="資料の一覧">☰ 資料</button>
+  <div class="logo">Q</div>
+  <div class="titles">
+    <h1>社内マニュアル AI チャット</h1>
+    <p>株式会社サンプル商事（架空）の規程・マニュアルから、出典つきで答えます</p>
+  </div>
+  <div class="spacer"></div>
+  {% if mode == 'mock' %}<span class="badge mock">お試し<span class="long">モード（AI 未使用）</span></span>
+  {% elif mode == 'api' %}<span class="badge api">Claude API · {{ model }}</span>
+  {% else %}<span class="badge cli">Claude Code（cli）{% if cli_model %} · {{ cli_model }}{% endif %}</span>{% endif %}
+</header>
+<div class="layout">
+  <aside id="side">
+    <section>
+      <h2>読み込んだ資料</h2>
+      <ul class="docs" id="docs"><li><span class="doc-meta">読み込んでいます…</span></li></ul>
+      <button class="reindex" id="reindex">↻ 資料を入れ直す</button>
+      <div class="built" id="built"></div>
+    </section>
+    <section>
+      <h2>質問の例</h2>
+      <div class="examples">
+        {% for q in samples %}<button type="button" data-q="{{ q }}">{{ q }}</button>{% endfor %}
+      </div>
+    </section>
+    <section class="privacy">
+      <label><input type="checkbox" id="mask" {% if mask %}checked{% endif %}> 抜粋のメール・電話番号を伏せてから AI に送る</label>
+      AI に送るのは「質問」と「検索で選んだ抜粋（最大4か所）」だけです。資料の全文は送りません。
+    </section>
+    <div class="credit">ひまつくり工房 · 実績用デモ（資料はすべて架空）</div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="chat">
+    <div class="thread" id="thread">
+      <div class="msg bot welcome">
+        <div class="card">
+          <div class="who"><b>アシスタント</b></div>
+          <div class="answer">就業規則・経費精算・有給休暇・PCセキュリティ・新人向けFAQ・出張旅費規程について質問できます。
+            <ul>
+              <li>答えには <span class="cite">1</span> のような番号が付きます。押すと、もとの資料のその部分が開きます</li>
+              <li>資料に書かれていないことは「資料には書かれていません」と答え、問い合わせ先を案内します</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <form id="form">
+        <textarea id="q" rows="1" placeholder="質問を入力（例: 有給は何日前までに申請？）"></textarea>
+        <button class="send" id="send" type="submit">送信</button>
+      </form>
+      <div class="hint">Enter で送信 · Shift + Enter で改行 · 回答は必ず出典で確かめてください</div>
+    </div>
+  </main>
+</div>
+<script>
+const MODE = {{ mode | tojson }};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seq = 0;
+
+// ---- 資料の一覧 ----
+function renderDocs(d) {
+  $('docs').innerHTML = d.documents.map((x) => `
+    <li><span class="kind ${esc(x.kind)}">${esc(x.kind.toUpperCase())}</span>
+      <div><div class="doc-title">${esc(x.title)}</div>
+      <div class="doc-meta">${esc(x.file)} · ${x.chunks} か所${x.pages ? ` · ${x.pages}ページ` : ''}</div></div></li>`).join('')
+    || '<li><span class="doc-meta">資料がありません</span></li>';
+  const t = new Date(d.built_at * 1000);
+  $('built').textContent = `${d.documents.length} 件 · ${d.chunks} か所 · 読み込み ${t.toLocaleString('ja-JP', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}`;
+}
+async function loadDocs() {
+  const r = await fetch('/api/docs'); const d = await r.json();
+  if (r.ok) renderDocs(d); else $('docs').innerHTML = `<li class="error">${esc(d.error)}</li>`;
+}
+$('reindex').onclick = async () => {
+  const b = $('reindex'); b.disabled = true; b.textContent = '読み込み中…';
+  try { const r = await fetch('/api/reindex', {method:'POST'}); const d = await r.json();
+        if (!r.ok) throw new Error(d.error); renderDocs(d); b.textContent = '✓ 入れ直しました'; }
+  catch (e) { b.textContent = '失敗しました'; alert(e.message); }
+  finally { setTimeout(() => { b.disabled = false; b.textContent = '↻ 資料を入れ直す'; }, 1400); }
+};
+
+// ---- チャット ----
+function add(html, cls) {
+  const div = document.createElement('div'); div.className = `msg ${cls}`; div.innerHTML = html;
+  $('thread').appendChild(div); $('thread').scrollTop = $('thread').scrollHeight; return div;
+}
+function answerHtml(d, id) {
+  const text = esc(d.answer).replace(/\[(\d{1,2})\]/g, (_, n) => `<button class="cite" data-n="${n}" data-id="${id}">${n}</button>`);
+  const masked = Object.entries(d.meta.masked).map(([k, v]) => `${k}×${v}`).join('、');
+  const sources = d.citations.map((c) => `
+    <div class="src" id="${id}-src-${c.n}">
+      <button type="button" data-toggle="${id}-src-${c.n}"><span class="num">${c.n}</span>
+        <span class="lbl">${esc(c.label)}<small>${esc(c.file)}${c.department ? ' · 担当: ' + esc(c.department) : ''}</small></span>
+        <span class="chev">›</span></button>
+      <div class="excerpt">${esc(c.text.replace(/\n{2,}/g, '\n'))}</div>
+    </div>`).join('');
+  const meta = d.meta.skipped_ai
+    ? '資料の中に近い箇所が見つからなかったため、AI には送っていません'
+    : `AI に送った抜粋: ${d.retrieved.length} か所${masked ? ' · 伏せた項目: ' + esc(masked) : ''} · 試行 ${d.meta.attempts} 回`;
+  return `<div class="card ${d.found ? '' : 'notfound'}">
+      <div class="who"><b>アシスタント</b>${d.found ? `<span class="conf c-${esc(d.confidence)}">確からしさ: ${esc(d.confidence)}</span>` : ''}</div>
+      <div class="answer">${text}</div>
+      ${d.citations.length ? `<div class="sources"><h3>出典（押すと資料の該当部分が開きます）</h3>${sources}</div>` : ''}
+      <div class="meta">${meta}</div></div>`;
+}
+function toggle(srcId, force) {
+  const el = $(srcId); if (!el) return;
+  const open = force ?? !el.classList.contains('open');
+  el.classList.toggle('open', open);
+  if (open) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); }
+}
+$('thread').addEventListener('click', (e) => {
+  const c = e.target.closest('.cite[data-n]');
+  if (c) { const id = `${c.dataset.id}-src-${c.dataset.n}`; toggle(id, true); $(id)?.scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
+  const t = e.target.closest('[data-toggle]'); if (t) toggle(t.dataset.toggle);
+});
+
+async function ask(question) {
+  question = question.trim(); if (!question) return;
+  $('send').disabled = true; $('q').value = ''; autosize();
+  add(`<div class="bubble">${esc(question)}</div>`, 'user');
+  const wait = add('<div class="card"><div class="typing">資料を探しています…</div></div>', 'bot');
+  try {
+    const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({question, mask: $('mask').checked})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || '失敗しました');
+    const id = `m${++seq}`; wait.innerHTML = answerHtml(d, id); wait.dataset.id = id;
+  } catch (e) {
+    wait.innerHTML = `<div class="card"><div class="error">${esc(e.message)}</div></div>`;
+  } finally { $('send').disabled = false; $('thread').scrollTop = $('thread').scrollHeight; }
+}
+$('form').addEventListener('submit', (e) => { e.preventDefault(); ask($('q').value); });
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask($('q').value); } });
+function autosize() { const t = $('q'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
+$('q').addEventListener('input', autosize);
+document.querySelectorAll('.examples button').forEach((b) => b.onclick = () => { document.body.classList.remove('drawer'); ask(b.dataset.q); });
+$('menu').onclick = () => document.body.classList.toggle('drawer');
+$('scrim').onclick = () => document.body.classList.remove('drawer');
+
+// 撮影用: ?q=質問（いくつでも）&open=1 で、質問を順に送り、最後の答えの出典1を開いた状態にする。?drawer=1 でスマホの資料一覧を開く
+(async () => {
+  await loadDocs();
+  const p = new URLSearchParams(location.search);
+  for (const q of p.getAll('q')) await ask(q);
+  if (p.get('open')) toggle(`m${seq}-src-1`, true);
+  if (p.get('drawer')) document.body.classList.add('drawer');
+  if (p.get('top')) $('thread').scrollTop = 0;
+})();
+</script>
+</body>
+</html>
